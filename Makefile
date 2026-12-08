@@ -1,5 +1,8 @@
 CC      ?= gcc
-CFLAGS  ?= -std=c11 -Wall -Wextra -g -Icommon
+# UBSan по умолчанию только печатает ошибку и продолжает — тест мог бы
+# пройти зелёным поверх UB; -fno-sanitize-recover делает её падением.
+SANITIZE ?= -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+CFLAGS   ?= -std=c11 -Wall -Wextra -g -Icommon $(SANITIZE)
 
 # 09 и 10 тестируют логику через внедрённую функцию (seam), не линкуются с
 # libpcap/libnet — граница системы замокана указателем на функцию, не

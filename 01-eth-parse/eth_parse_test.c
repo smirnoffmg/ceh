@@ -30,6 +30,17 @@ static void TestIPv4Ethertype(void) {
     CHECK_EQ_INT(h.ethertype, ETHERTYPE_IPV4);
 }
 
+static void TestEthertypeBothBytesNonZero(void) {
+    uint8_t frame[] = {
+        0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff,
+        0x11, 0x22, 0x33, 0x44, 0x55, 0x66,
+        0x86, 0xdd                          /* ethertype: IPv6, big-endian */
+    };
+    eth_header_t h;
+    CHECK_EQ_INT(eth_parse(frame, sizeof frame, &h), 0);
+    CHECK_EQ_INT(h.ethertype, 0x86DD);
+}
+
 static void TestTooShort(void) {
     uint8_t frame[13] = {0};
     eth_header_t h;
@@ -49,6 +60,7 @@ static void TestExactLength(void) {
 int main(void) {
     RUN(TestArpBroadcast);
     RUN(TestIPv4Ethertype);
+    RUN(TestEthertypeBothBytesNonZero);
     RUN(TestTooShort);
     RUN(TestExactLength);
     return TEST_MAIN_RESULT();
