@@ -18,7 +18,7 @@ BIN_DIR := /tmp/ceh-practices-bin
 .PHONY: test-% build-% run-% clean list
 
 list:
-	@ls -1 | grep -E '^[0-9]{2}-' | sort
+	@ls -1 | grep -E '^[0-9]{2}[a-z]?-' | sort
 
 # test-NN-name: собрать <dir>/*.c и сразу прогнать — красный стаб падает
 # через TODO()/abort(), зелёный — печатает --- TestXxx и выходит 0.

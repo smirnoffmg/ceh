@@ -1,0 +1,39 @@
+#include "dns_spoof_response.h"
+#include "../common/test.h"
+
+/* Запрос на example.test, A/IN, txid 0x1a2b, RD=1 — эталон посчитан
+ * независимым скриптом (см. README). */
+static const uint8_t kQuery[30] = {
+    0x1a, 0x2b, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x07, 0x65, 0x78, 0x61, 0x6d, 0x70, 0x6c, 0x65, 0x04, 0x74, 0x65, 0x73,
+    0x74, 0x00, 0x00, 0x01, 0x00, 0x01,
+};
+
+/* Ответ: QR=1, RD=1, RA=1; вопрос повторён; одна A-запись через указатель 0xC00C
+ * на имя в вопросе, TTL 300, RDATA 198.51.100.66. */
+static const uint8_t kResponse[46] = {
+    0x1a, 0x2b, 0x81, 0x80, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
+    0x07, 0x65, 0x78, 0x61, 0x6d, 0x70, 0x6c, 0x65, 0x04, 0x74, 0x65, 0x73,
+    0x74, 0x00, 0x00, 0x01, 0x00, 0x01, 0xc0, 0x0c, 0x00, 0x01, 0x00, 0x01,
+    0x00, 0x00, 0x01, 0x2c, 0x00, 0x04, 0xc6, 0x33, 0x64, 0x42,
+};
+
+static void TestBuildsAResponseForOwnQuery(void) {
+    const uint8_t addr[4] = {198, 51, 100, 66};
+    uint8_t out[sizeof kResponse];
+
+    CHECK_EQ_INT(dns_spoof_build_a_response(kQuery, sizeof kQuery, addr, 300,
+                                            out, sizeof out),
+                 (int)sizeof kResponse);
+    CHECK_EQ_MEM(out, kResponse, sizeof kResponse);
+
+    uint8_t small[sizeof kResponse - 1];
+    CHECK_EQ_INT(dns_spoof_build_a_response(kQuery, sizeof kQuery, addr, 300,
+                                            small, sizeof small),
+                 -1);
+}
+
+int main(void) {
+    RUN(TestBuildsAResponseForOwnQuery);
+    return TEST_MAIN_RESULT();
+}

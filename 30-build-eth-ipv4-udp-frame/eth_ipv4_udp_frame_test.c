@@ -1,0 +1,37 @@
+#include "eth_ipv4_udp_frame.h"
+#include "../common/test.h"
+
+/* Эталон посчитан независимым скриптом на Python (RFC 894, RFC 791, RFC 768, RFC 1071), не вручную.
+ * Кадр: 14 байт Ethernet + 20 байт IPv4 + 8 байт UDP + 5 байт данных "query" = 47. */
+static const uint8_t kWant[47] = {
+    0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
+    0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff,
+    0x08, 0x00,
+    0x45, 0x00, 0x00, 0x21, 0x12, 0x34, 0x00, 0x00, 0x40, 0x11, 0xe5, 0x3c,
+    0xc0, 0xa8, 0x01, 0x0a,
+    0xc0, 0xa8, 0x01, 0x01,
+    0x9c, 0x40, 0x00, 0x35, 0x00, 0x0d, 0x90, 0x1a,
+    0x71, 0x75, 0x65, 0x72, 0x79
+};
+
+static void TestFullFrameEthIpv4Udp(void) {
+    const eth_ipv4_udp_spec_t spec = {
+        .dst_mac = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55},
+        .src_mac = {0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff},
+        .src_ip = {192, 168, 1, 10},
+        .dst_ip = {192, 168, 1, 1},
+        .src_port = 40000,
+        .dst_port = 53,
+        .ip_ident = 0x1234,
+    };
+    const uint8_t payload[5] = {0x71, 0x75, 0x65, 0x72, 0x79};
+    uint8_t buf[128];
+    CHECK_EQ_INT(eth_ipv4_udp_frame_build(buf, sizeof buf, &spec, payload, sizeof payload),
+                 sizeof kWant);
+    CHECK_EQ_MEM(buf, kWant, sizeof kWant);
+}
+
+int main(void) {
+    RUN(TestFullFrameEthIpv4Udp);
+    return TEST_MAIN_RESULT();
+}

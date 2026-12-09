@@ -1,0 +1,26 @@
+#include "ipv4_fragments.h"
+#include "../common/test.h"
+
+/* Эталон: скрипт Python в /tmp (не в репозитории). Датаграмма — 24 байта
+ * payload "ABCDEFGHIJKLMNOPQRSTUVWX", id 0x1234, протокол UDP (17):
+ * FRAG_A — смещение 0, MF=1, 16 байт payload;
+ * FRAG_B — смещение 16 байт (поле 2), MF=0, 8 байт payload. */
+static const uint8_t FRAG_A[36] = {0x45, 0x00, 0x00, 0x24, 0x12, 0x34, 0x20, 0x00, 0x40, 0x11, 0x34, 0x93, 0x0a, 0x00, 0x00, 0x01, 0x0a, 0x00, 0x00, 0x02, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f, 0x50};
+static const uint8_t FRAG_B[28] = {0x45, 0x00, 0x00, 0x1c, 0x12, 0x34, 0x00, 0x02, 0x40, 0x11, 0x54, 0x99, 0x0a, 0x00, 0x00, 0x01, 0x0a, 0x00, 0x00, 0x02, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58};
+
+/* static: контекст ~290 КБ и результат 64 КБ не держим на стеке. */
+static reasm_t r;
+static reasm_datagram_t out;
+
+static void TestTwoFragmentsInOrder(void) {
+    reasm_init(&r);
+    CHECK_EQ_INT(reasm_feed(&r, FRAG_A, sizeof FRAG_A, 0, &out), REASM_INCOMPLETE);
+    CHECK_EQ_INT(reasm_feed(&r, FRAG_B, sizeof FRAG_B, 0, &out), REASM_COMPLETE);
+    CHECK_EQ_INT(out.length, 24);
+    CHECK_EQ_MEM(out.payload, "ABCDEFGHIJKLMNOPQRSTUVWX", 24);
+}
+
+int main(void) {
+    RUN(TestTwoFragmentsInOrder);
+    return TEST_MAIN_RESULT();
+}
