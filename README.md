@@ -20,65 +20,65 @@
 
 Имена папок: `NN-область-название`. Область показывает, к какому уровню относится задача.
 
-| №   | Папка                        | Уровень         | Опирается на                                                        |
-| --- | ---------------------------- | --------------- | ------------------------------------------------------------------- |
-| 01  | `01-parse-eth-parse`         | Разбор          | —                                                                   |
-| 02  | `02-parse-arp-parse`         | Разбор          | формат из Comer, разд. 5.12                                         |
-| 03  | `03-parse-ipv4-parse`        | Разбор          | —                                                                   |
-| 04  | `04-parse-tcp-parse`         | Разбор          | —                                                                   |
-| 05  | `05-build-checksum`          | Сборка          | RFC 1071                                                            |
-| 06  | `06-build-arp-build`         | Сборка          | обратная к 02                                                       |
-| 07  | `07-build-eth-build`         | Сборка          | обратная к 01, использует форму 06                                  |
-| 08  | `08-build-tcp-syn-build`     | Сборка          | 05 (повторно, без зависимости), псевдозаголовок (Comer, разд. 13.9) |
-| 09  | `09-sys-pcap-sniff`          | Граница системы | —                                                                   |
-| 10  | `10-sys-libnet-send`         | Граница системы | кадр из 06+07                                                       |
-| 11  | `11-sys-port-classify`       | Граница системы | флаги из 04                                                         |
-| 12  | `12-detect-arp-detect`       | Обнаружение     | привязки из 02, разд. 4.8 Fall & Stevens                            |
-| 13  | `13-detect-syn-detect`       | Обнаружение     | флаги из 04                                                         |
-| 14  | `14-detect-deauth-detect`    | Обнаружение     | формат 802.11, разд. 3.5.1 Fall & Stevens                           |
-| 14a | `14a-parse-radiotap-parse`   | Разбор 802.11   | 14 (radiotap перед кадром monitor mode)                             |
-| 14b | `14b-parse-dot11-data-parse` | Разбор 802.11   | 14a, адресация ToDS/FromDS                                          |
-| 14c | `14c-parse-eapol-parse`      | Разбор 802.11   | 14b, EAPOL-Key (WPA2 4-way handshake)                               |
-| 15  | `15-integ-capstone`          | Интеграция      | 01, 02, 06, 07, 09, 10, 12                                          |
-| 16  | `16-parse-icmp-parse`        | Разбор          | RFC 792                                                             |
-| 17  | `17-parse-udp-parse`         | Разбор          | RFC 768                                                             |
-| 18  | `18-parse-vlan-parse`        | Разбор          | 01 (оговорка про 802.1Q)                                            |
-| 19  | `19-parse-tcp-options-parse` | Разбор          | 04, RFC 7323, RFC 2018                                              |
-| 20  | `20-parse-dns-parse`         | Разбор          | RFC 1035 §4.1                                                       |
-| 21  | `21-parse-dhcp-options-parse`| Разбор          | RFC 2131, RFC 2132                                                  |
-| 22  | `22-parse-ipv6-parse`        | Разбор          | RFC 8200                                                            |
-| 23  | `23-parse-icmpv6-nd-parse`   | Разбор          | RFC 4443, RFC 4861                                                  |
-| 24  | `24-parse-tls-sni-parse`     | Разбор          | RFC 8446, RFC 6066                                                  |
-| 25  | `25-build-icmp-echo-build`   | Сборка          | 16, RFC 1071                                                        |
-| 26  | `26-build-udp-build`         | Сборка          | 17, псевдозаголовок, RFC 1071                                       |
-| 27  | `27-build-ipv4-build`        | Сборка          | 03, RFC 791                                                         |
-| 28  | `28-build-dns-query-build`   | Сборка          | 20, RFC 1035                                                        |
-| 29  | `29-build-tcp-options-build` | Сборка          | 19                                                                  |
-| 30  | `30-build-eth-ipv4-udp-frame`| Сборка          | 01, 03, 17, 27 (вместе)                                             |
-| 31  | `31-sys-pcap-file-read`      | Граница системы | формат pcap savefile                                                |
-| 32  | `32-sys-pcap-file-write`     | Граница системы | формат pcap savefile, обратная к 31                                 |
-| 33  | `33-sys-rate-limited-send`   | Граница системы | token bucket, время `now`                                           |
-| 34  | `34-sys-iface-addr-adapter`  | Граница системы | `getifaddrs(3)`                                                     |
-| 35  | `35-detect-syn-scan`         | Обнаружение     | 04, RFC 793                                                         |
-| 36  | `36-detect-icmp-flood`       | Обнаружение     | 16                                                                  |
-| 37  | `37-detect-rogue-dhcp`       | Обнаружение     | 21, RFC 2131                                                        |
-| 38  | `38-detect-duplicate-ip`     | Обнаружение     | 12, RFC 5227                                                        |
-| 39  | `39-detect-arp-storm`        | Обнаружение     | 02                                                                  |
-| 40  | `40-detect-ttl-anomaly`      | Обнаружение     | 03, RFC 791                                                         |
-| 41  | `41-detect-syn-flood`        | Обнаружение     | 35, RFC 4987                                                        |
-| 42  | `42-detect-dns-race`         | Обнаружение     | 20, RFC 5452                                                        |
-| 43  | `43-reasm-ipv4-fragments`    | Реассемблинг    | 03, RFC 791 §3.2, RFC 815                                           |
-| 44  | `44-reasm-tcp-stream`        | Реассемблинг    | 04, RFC 793 §3.9, RFC 1982                                          |
-| 45  | `45-reasm-http-request-line` | Реассемблинг    | 44, RFC 9112, RFC 9110                                              |
-| 46  | `46-integ-port-scanner`      | Интеграция      | 11, 25, 35                                                          |
-| 47  | `47-integ-passive-inventory` | Интеграция      | 02, 21 (DHCP option 12)                                             |
-| 48  | `48-attack-rogue-dhcp-server` | Атаки          | пара к 37, RFC 2131, RFC 2132                                       |
-| 49  | `49-attack-dns-spoof-response` | Атаки         | пара к 42, RFC 1035, RFC 5452                                       |
-| 50  | `50-attack-arp-conflict`     | Атаки           | пара к 38, RFC 5227, RFC 826                                        |
-| 51  | `51-attack-deauth-frame`     | Атаки           | пара к 14, Frame Control из 14/14a                                  |
-| 52  | `52-parse-wps-tlv-parse`     | Разбор          | спецификация WSC (через Wireshark/iwd, см. README)                  |
-| 53  | `53-detect-wps-failures`     | Обнаружение     | 14 (окно и счётчик), 52                                             |
-| 54  | `54-integ-wifi-scan`         | Интеграция      | 14, 14a, monitor mode (Linux-стенд), пассивный приём                |
+| №   | Папка                          | Уровень         | Опирается на                                                        |
+| --- | ------------------------------ | --------------- | ------------------------------------------------------------------- |
+| 01  | `01-parse-eth-parse`           | Разбор          | —                                                                   |
+| 02  | `02-parse-arp-parse`           | Разбор          | формат из Comer, разд. 5.12                                         |
+| 03  | `03-parse-ipv4-parse`          | Разбор          | RFC 791 §3.1                                                        |
+| 04  | `04-parse-tcp-parse`           | Разбор          | —                                                                   |
+| 05  | `05-build-checksum`            | Сборка          | RFC 1071                                                            |
+| 06  | `06-build-arp-build`           | Сборка          | обратная к 02                                                       |
+| 07  | `07-build-eth-build`           | Сборка          | обратная к 01, использует форму 06                                  |
+| 08  | `08-build-tcp-syn-build`       | Сборка          | 05 (повторно, без зависимости), псевдозаголовок (Comer, разд. 13.9) |
+| 09  | `09-sys-pcap-sniff`            | Граница системы | —                                                                   |
+| 10  | `10-sys-libnet-send`           | Граница системы | кадр из 06+07                                                       |
+| 11  | `11-sys-port-classify`         | Граница системы | флаги из 04                                                         |
+| 12  | `12-detect-arp-detect`         | Обнаружение     | привязки из 02, разд. 4.8 Fall & Stevens                            |
+| 13  | `13-detect-syn-detect`         | Обнаружение     | флаги из 04                                                         |
+| 14  | `14-detect-deauth-detect`      | Обнаружение     | формат 802.11, разд. 3.5.1 Fall & Stevens                           |
+| 14a | `14a-parse-radiotap-parse`     | Разбор 802.11   | 14 (radiotap перед кадром monitor mode)                             |
+| 14b | `14b-parse-dot11-data-parse`   | Разбор 802.11   | 14a, адресация ToDS/FromDS                                          |
+| 14c | `14c-parse-eapol-parse`        | Разбор 802.11   | 14b, EAPOL-Key (WPA2 4-way handshake)                               |
+| 15  | `15-integ-capstone`            | Интеграция      | 01, 02, 06, 07, 09, 10, 12                                          |
+| 16  | `16-parse-icmp-parse`          | Разбор          | RFC 792                                                             |
+| 17  | `17-parse-udp-parse`           | Разбор          | RFC 768                                                             |
+| 18  | `18-parse-vlan-parse`          | Разбор          | 01 (оговорка про 802.1Q)                                            |
+| 19  | `19-parse-tcp-options-parse`   | Разбор          | 04, RFC 7323, RFC 2018                                              |
+| 20  | `20-parse-dns-parse`           | Разбор          | RFC 1035 §4.1                                                       |
+| 21  | `21-parse-dhcp-options-parse`  | Разбор          | RFC 2131, RFC 2132                                                  |
+| 22  | `22-parse-ipv6-parse`          | Разбор          | RFC 8200                                                            |
+| 23  | `23-parse-icmpv6-nd-parse`     | Разбор          | RFC 4443, RFC 4861                                                  |
+| 24  | `24-parse-tls-sni-parse`       | Разбор          | RFC 8446, RFC 6066                                                  |
+| 25  | `25-build-icmp-echo-build`     | Сборка          | 16, RFC 1071                                                        |
+| 26  | `26-build-udp-build`           | Сборка          | 17, псевдозаголовок, RFC 1071                                       |
+| 27  | `27-build-ipv4-build`          | Сборка          | 03, RFC 791                                                         |
+| 28  | `28-build-dns-query-build`     | Сборка          | 20, RFC 1035                                                        |
+| 29  | `29-build-tcp-options-build`   | Сборка          | 19                                                                  |
+| 30  | `30-build-eth-ipv4-udp-frame`  | Сборка          | 01, 03, 17, 27 (вместе)                                             |
+| 31  | `31-sys-pcap-file-read`        | Граница системы | формат pcap savefile                                                |
+| 32  | `32-sys-pcap-file-write`       | Граница системы | формат pcap savefile, обратная к 31                                 |
+| 33  | `33-sys-rate-limited-send`     | Граница системы | token bucket, время `now`                                           |
+| 34  | `34-sys-iface-addr-adapter`    | Граница системы | `getifaddrs(3)`                                                     |
+| 35  | `35-detect-syn-scan`           | Обнаружение     | 04, RFC 793                                                         |
+| 36  | `36-detect-icmp-flood`         | Обнаружение     | 16                                                                  |
+| 37  | `37-detect-rogue-dhcp`         | Обнаружение     | 21, RFC 2131                                                        |
+| 38  | `38-detect-duplicate-ip`       | Обнаружение     | 12, RFC 5227                                                        |
+| 39  | `39-detect-arp-storm`          | Обнаружение     | 02                                                                  |
+| 40  | `40-detect-ttl-anomaly`        | Обнаружение     | 03, RFC 791                                                         |
+| 41  | `41-detect-syn-flood`          | Обнаружение     | 35, RFC 4987                                                        |
+| 42  | `42-detect-dns-race`           | Обнаружение     | 20, RFC 5452                                                        |
+| 43  | `43-reasm-ipv4-fragments`      | Реассемблинг    | 03, RFC 791 §3.2, RFC 815                                           |
+| 44  | `44-reasm-tcp-stream`          | Реассемблинг    | 04, RFC 793 §3.9, RFC 1982                                          |
+| 45  | `45-reasm-http-request-line`   | Реассемблинг    | 44, RFC 9112, RFC 9110                                              |
+| 46  | `46-integ-port-scanner`        | Интеграция      | 11, 25, 35                                                          |
+| 47  | `47-integ-passive-inventory`   | Интеграция      | 02, 21 (DHCP option 12)                                             |
+| 48  | `48-attack-rogue-dhcp-server`  | Атаки           | пара к 37, RFC 2131, RFC 2132                                       |
+| 49  | `49-attack-dns-spoof-response` | Атаки           | пара к 42, RFC 1035, RFC 5452                                       |
+| 50  | `50-attack-arp-conflict`       | Атаки           | пара к 38, RFC 5227, RFC 826                                        |
+| 51  | `51-attack-deauth-frame`       | Атаки           | пара к 14, Frame Control из 14/14a                                  |
+| 52  | `52-parse-wps-tlv-parse`       | Разбор          | спецификация WSC (через Wireshark/iwd, см. README)                  |
+| 53  | `53-detect-wps-failures`       | Обнаружение     | 14 (окно и счётчик), 52                                             |
+| 54  | `54-integ-wifi-scan`           | Интеграция      | 14, 14a, monitor mode (Linux-стенд), пассивный приём                |
 
 ## Сборка и запуск
 
